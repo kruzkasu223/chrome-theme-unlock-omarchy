@@ -1,0 +1,20 @@
+Generated with the built-in ImageGen tool.
+
+Marketplace cover prompt
+
+Use case: ads-marketing
+Asset: a landscape 3:2 launch card for a small, independent Omarchy desktop utility.
+Render only these two text strings verbatim, with beautiful typography:
+“Chrome Theme Unlock”
+“Keep your Chrome theme when Omarchy changes.”
+Art direction: restrained editorial software poster, dark ink-blue background (#101321), cyan-lilac and periwinkle accents, warm white lettering. At right, an original, tactile still life of two thin, stacked rectangular browser-window-shaped plates made from tinted frosted glass, with only the small abstract top tabs suggesting a browser. One plate is charcoal slate and the other is luminous periwinkle, shifted sideways so it reads as an independently chosen color. Crisp beveled glass edges, subtle reflections, controlled backlighting, slight perspective. This is an abstract material illustration, not a UI screenshot. At left, strong left-aligned modern sans-serif type, headline broken as “Chrome” / “Theme Unlock” if it suits the composition, and a clearly readable sentence below. Comfortable outer margins and a clean split between the text block and the object. Make the headline and hero read instantly when the card is scaled down. No logos, no fake app UI, no padlock, no additional words, no badges, no watermark.
+
+Square social card prompt
+
+Use case: ads-marketing
+Asset: square social announcement card, 1:1, for Chrome Theme Unlock, an independent Omarchy utility. This is a companion to a dark indigo campaign, not a logo.
+Render exactly these two pieces of text, with no other words:
+“Your Chrome theme.
+Your choice.”
+“Chrome Theme Unlock for Omarchy”
+Strong editorial layout. Put the bright warm-white sans-serif headline in the top left, with generous padding and exact punctuation. Keep it legible at thumbnail scale. In the middle and lower right, two translucent browser tab shapes viewed from above, one slate and one periwinkle, offset from each other, with a narrow cyan edge highlight. Render them as tangible slabs of frosted optical glass on a calm, near-black indigo studio surface, with subtle technical precision. This is original conceptual art. The small line “Chrome Theme Unlock for Omarchy” sits clearly and separately at bottom left in lighter periwinkle. No official brand logos, no realistic browser UI, no lock, no pictograms, no corner badges, no watermark. Leave comfortable margins all around.

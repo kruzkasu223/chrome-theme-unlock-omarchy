@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for Omarchy's generated Google Chrome theme policy
+
+[Path]
+PathChanged=/etc/opt/chrome/policies/managed/color.json
+
+[Install]
+WantedBy=multi-user.target

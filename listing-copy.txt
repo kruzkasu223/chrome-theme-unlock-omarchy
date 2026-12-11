@@ -1,0 +1,36 @@
+Name
+Chrome Theme Unlock
+
+Short menu label
+Chrome Theme
+
+Tagline
+Keep your Chrome theme when Omarchy changes.
+
+Marketplace card
+Choose whether Google Chrome keeps its own theme or follows your Omarchy desktop.
+
+Marketplace description
+Pick a color in Customize Chrome or apply a theme from the Chrome Web Store. Select Use Chrome’s Theme to keep your choice across Omarchy theme changes. Select Follow Omarchy Theme whenever you want Chrome to match the desktop again.
+
+Setup note
+Switching modes requires administrator authentication. A systemd watcher sets aside the theme policy Omarchy generates for Google Chrome when you use Chrome’s own theme.
+
+Announcement
+I wanted Chrome to keep the colors I picked when I switched Omarchy themes. Chrome Theme Unlock adds that choice to the Omarchy menu.
+
+Menu copy
+Use Chrome’s Theme
+Keep your browser colors across desktop themes
+
+Follow Omarchy Theme
+Match Chrome to your desktop theme
+
+Marketplace image alt text
+On a dark background, two overlapping browser-shaped glass panels sit beside the words “Chrome Theme Unlock” and “Keep your Chrome theme when Omarchy changes.”
+
+Social image alt text
+Two tinted glass browser tabs sit below the words “Your Chrome theme. Your choice.” The caption reads “Chrome Theme Unlock for Omarchy.”
+
+Menu concept alt text
+An Omarchy menu offers Use Chrome’s Theme and Follow Omarchy Theme. Use Chrome’s Theme is selected.

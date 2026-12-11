@@ -1,0 +1,14 @@
+[Unit]
+Description=Set aside Omarchy's generated Google Chrome theme policy
+ConditionPathExists=/etc/opt/chrome/policies/managed/color.json
+ConditionPathIsSymbolicLink=!/etc/opt/chrome/policies/managed/color.json
+StartLimitIntervalSec=10s
+StartLimitBurst=60
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/jq -e 'keys == ["BrowserColorScheme", "BrowserThemeColor"] and .BrowserColorScheme == "device" and (.BrowserThemeColor | test("^#[0-9a-f]{6}$"))' /etc/opt/chrome/policies/managed/color.json
+ExecStart=/usr/bin/mv -fT -- /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/use-chrome-theme-backup.json
+ProtectSystem=strict
+ReadWritePaths=/etc/opt/chrome/policies
+NoNewPrivileges=yes

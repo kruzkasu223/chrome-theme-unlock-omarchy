@@ -1,0 +1,72 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+source_dir=${BASH_SOURCE[0]%/*}
+path_unit=use-chrome-theme.path
+service_unit=use-chrome-theme.service
+policy=/etc/opt/chrome/policies/managed/color.json
+saved_policy=/etc/opt/chrome/policies/use-chrome-theme-backup.json
+
+case "${1:-}" in
+  status)
+    if systemctl is-active --quiet "$path_unit"; then
+      printf '%s\n' chrome
+    elif systemctl is-enabled --quiet "$path_unit"; then
+      printf '%s\n' error
+    else
+      printf '%s\n' omarchy
+    fi
+    exit
+    ;;
+  chrome | omarchy) ;;
+  *)
+    printf 'Usage: %s {chrome|omarchy|status}\n' "$0" >&2
+    exit 2
+    ;;
+esac
+
+exec 9>"${XDG_RUNTIME_DIR:-/run/user/$UID}/use-chrome-theme.lock"
+flock 9
+
+case "$1" in
+  chrome)
+    sudo -v
+    if ! cmp -s "$source_dir/$path_unit" "/etc/systemd/system/$path_unit" ||
+       ! cmp -s "$source_dir/$service_unit" "/etc/systemd/system/$service_unit"; then
+      sudo install -o root -g root -m 0644 -t /etc/systemd/system -- \
+        "$source_dir/$path_unit" "$source_dir/$service_unit"
+      sudo systemctl daemon-reload
+    fi
+    if systemctl is-failed --quiet "$path_unit" "$service_unit"; then
+      sudo systemctl reset-failed "$path_unit" "$service_unit"
+    fi
+    sudo systemctl enable --now "$path_unit"
+    sudo systemctl start "$service_unit"
+    if [[ -e $policy || -L $policy ]]; then
+      sudo systemctl disable --now "$path_unit"
+      printf '%s\n' 'Chrome still has a color.json that the watcher could not move. Check the service log.' >&2
+      exit 1
+    fi
+    message='Chrome controls its theme. Open chrome://settings/appearance to customize it.'
+    ;;
+  omarchy)
+    if [[ -f /etc/systemd/system/$path_unit ]]; then
+      sudo -v
+      sudo systemctl disable --now "$path_unit"
+      sudo systemctl stop "$service_unit"
+    fi
+    if [[ -f $saved_policy && ! -e $policy && ! -L $policy ]]; then
+      sudo mv -nT -- "$saved_policy" "$policy"
+    elif [[ ! -e $policy && ! -L $policy ]]; then
+      omarchy-theme-set-browser
+    fi
+    message='Chrome follows the Omarchy theme.'
+    ;;
+esac
+
+printf '%s\n' "$message"
+if pgrep -u "$UID" -x chrome >/dev/null; then
+  if ! timeout 8s google-chrome-stable --refresh-platform-policy --no-startup-window 9>&- >/dev/null 2>&1; then
+    printf '%s\n' 'Open chrome://policy and click Reload policies to apply the change.'
+  fi
+fi

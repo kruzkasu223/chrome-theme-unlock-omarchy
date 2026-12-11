@@ -1,0 +1,21 @@
+{
+  "appearance.chrome-theme": {
+    "icon": "󰊯",
+    "label": "Chrome Theme",
+    "aliases": [
+      "chrome-theme"
+    ]
+  },
+  "appearance.chrome-theme.chrome": {
+    "icon": "󰏘",
+    "label": "Use Chrome’s Theme",
+    "checked": "[[ $(\"$HOME/.config/omarchy/chrome-theme/use-chrome-theme\" status) == chrome ]]",
+    "action": "omarchy-launch-floating-terminal-with-presentation '\"$HOME/.config/omarchy/chrome-theme/use-chrome-theme\" chrome'"
+  },
+  "appearance.chrome-theme.omarchy": {
+    "icon": "󰸌",
+    "label": "Follow Omarchy Theme",
+    "checked": "[[ $(\"$HOME/.config/omarchy/chrome-theme/use-chrome-theme\" status) == omarchy ]]",
+    "action": "omarchy-launch-floating-terminal-with-presentation '\"$HOME/.config/omarchy/chrome-theme/use-chrome-theme\" omarchy'"
+  }
+}
