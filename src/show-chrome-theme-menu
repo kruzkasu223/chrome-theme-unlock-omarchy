@@ -1,0 +1,38 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+controller=${BASH_SOURCE[0]%/*}/use-chrome-theme
+mode=$("$controller" status)
+
+chrome_option="$2"$'\t'"$3"
+omarchy_option="$4"$'\t'"$5"
+chrome_icon=○
+omarchy_icon=○
+case "$mode" in
+  chrome) chrome_icon=✓ ;;
+  omarchy) omarchy_icon=✓ ;;
+esac
+
+if selection=$(omarchy-menu-select "$1" \
+  "$chrome_icon"$'\t'"$chrome_option" \
+  "$omarchy_icon"$'\t'"$omarchy_option" \
+  -- --width 560); then
+  case "$selection" in
+    "$chrome_option") next_mode=chrome ;;
+    "$omarchy_option") next_mode=omarchy ;;
+    *) exit 1 ;;
+  esac
+else
+  status=$?
+  if [[ $status == 1 ]]; then
+    exit 0
+  fi
+  exit "$status"
+fi
+
+if [[ $next_mode == "$mode" ]]; then
+  exit 0
+fi
+
+printf -v command '%q %q' "$controller" "$next_mode"
+exec omarchy-launch-floating-terminal-with-presentation "$command"

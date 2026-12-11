@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.kruzkasu223.chrome-theme-unlock",
+  "name": "Chrome Theme Unlock",
+  "version": "1.0.0",
+  "author": "kruzkasu223",
+  "description": "Choose whether Google Chrome keeps its own theme or follows your Omarchy desktop.",
+  "license": "MIT",
+  "kinds": ["menu"],
+  "entryPoints": {
+    "menu": "Menu.qml"
+  }
+}

@@ -15,6 +15,26 @@ The utility applies to Google Chrome on the machine because Chrome loads its loc
 
 ## Install
 
+Install and enable the plugin from its repository.
+
+```sh
+omarchy plugin add https://github.com/kruzkasu223/chrome-theme-unlock-omarchy --enable
+```
+
+## Use
+
+1. Open the picker from a terminal.
+
+   ```sh
+   omarchy shell shell summon io.github.kruzkasu223.chrome-theme-unlock
+   ```
+
+2. Choose **Use Chrome’s Theme** or **Follow Omarchy Theme**. Switching modes opens a terminal and asks for administrator authentication. The first time you select **Use Chrome’s Theme**, the utility installs and enables its systemd watcher.
+3. If Chrome still shows the old theme, enter `chrome://restart` in its address bar or quit and reopen the browser. The utility asks running Chrome to reload its policies automatically.
+4. If you chose **Use Chrome’s Theme**, open a new tab and select **Customize Chrome** to pick your colors or theme.
+
+### Add the Appearance menu shortcut
+
 Run these commands from the project directory.
 
 ```sh
@@ -23,24 +43,19 @@ install -m644 -t "$HOME/.config/omarchy/chrome-theme" \
   src/use-chrome-theme.path src/use-chrome-theme.service
 ```
 
-For the Omarchy menu, add the three entries from [the menu fragment](src/omarchy-menu.jsonc) to the top-level object in `~/.config/omarchy/extensions/omarchy-menu.jsonc`. If that file does not exist, copy the fragment there as the whole file. Run `omarchy menu refresh` after saving.
+Add the three entries from [the menu fragment](src/omarchy-menu.jsonc) to the top-level object in `~/.config/omarchy/extensions/omarchy-menu.jsonc`. If that file does not exist, copy the fragment there as the whole file. Run `omarchy menu refresh` after saving.
 
-## Use
-
-1. Open the Omarchy menu and search for **Chrome Theme**. You can also find it under **Appearance → Chrome Theme** or open it from a terminal with `omarchy menu summon chrome-theme`.
-2. Choose **Use Chrome’s Theme** or **Follow Omarchy Theme** and authenticate when prompted. The first time you select **Use Chrome’s Theme**, the utility installs and enables its systemd watcher.
-3. Restart Chrome so it loads the updated policy. Enter `chrome://restart` in Chrome’s address bar, or quit and reopen the browser. The utility asks Chrome to reload its policies automatically, so you can skip the restart if the change has already taken effect.
-4. If you chose **Use Chrome’s Theme**, open a new tab and select **Customize Chrome** to pick your colors or theme.
+Search for **Chrome Theme** in the Omarchy menu, open **Appearance → Chrome Theme**, or run `omarchy menu summon chrome-theme`.
 
 ### Use the terminal
 
-You can switch modes directly from a terminal if you skipped the menu setup. After switching, restart Chrome if it still shows the old theme.
+Run the controller from the project directory or from the plugin’s directory under `~/.config/omarchy/plugins`. After switching, restart Chrome if it still shows the old theme.
 
 | Action | Command |
 | --- | --- |
-| Use Chrome’s theme | `~/.config/omarchy/chrome-theme/use-chrome-theme chrome` |
-| Follow Omarchy’s theme | `~/.config/omarchy/chrome-theme/use-chrome-theme omarchy` |
-| Show the active mode | `~/.config/omarchy/chrome-theme/use-chrome-theme status` |
+| Use Chrome’s theme | `./src/use-chrome-theme chrome` |
+| Follow Omarchy’s theme | `./src/use-chrome-theme omarchy` |
+| Show the active mode | `./src/use-chrome-theme status` |
 
 ## How it works
 
@@ -65,7 +80,7 @@ The service skips symbolic links and only moves a policy file matching Omarchy�
 
 ## Uninstall
 
-1. Run `~/.config/omarchy/chrome-theme/use-chrome-theme omarchy` to stop the watcher and restore Omarchy’s theme policy.
+1. Choose **Follow Omarchy Theme** or run `./src/use-chrome-theme omarchy` from the project directory. This stops the watcher and restores Omarchy’s theme policy.
 2. Remove the systemd unit files installed by this utility and reload systemd.
 
    ```sh
@@ -74,9 +89,11 @@ The service skips symbolic links and only moves a policy file matching Omarchy�
    sudo systemctl daemon-reload
    ```
 
-3. Remove the three Chrome Theme entries from `~/.config/omarchy/extensions/omarchy-menu.jsonc` and run `omarchy menu refresh`.
-4. Remove the installed script and the two unit source files from `~/.config/omarchy/chrome-theme/`. If the saved policy remains after Chrome resumes following Omarchy, you can also remove `/etc/opt/chrome/policies/use-chrome-theme-backup.json`.
+3. Run `omarchy plugin remove io.github.kruzkasu223.chrome-theme-unlock` to remove the shell plugin.
+4. If you added the Appearance shortcut, remove the three Chrome Theme entries from `~/.config/omarchy/extensions/omarchy-menu.jsonc`, run `omarchy menu refresh`, and remove the script and two unit source files from `~/.config/omarchy/chrome-theme/`.
 
-## Marketplace
+If the saved policy remains after Chrome resumes following Omarchy, you can also remove `/etc/opt/chrome/policies/use-chrome-theme-backup.json`.
 
-This version is a local utility with an Omarchy menu extension. A marketplace release still needs a shell plugin manifest and entry point, a chosen license, and maintainer review of the privileged setup. The [listing copy](listing-copy.txt), [square promo card](social-square.png), and [menu concept](menu-concept.png) are ready for that package.
+## License
+
+[MIT](LICENSE)
