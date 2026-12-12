@@ -39,6 +39,7 @@ Run these commands from the project directory.
 
 ```sh
 install -Dm755 src/use-chrome-theme "$HOME/.config/omarchy/chrome-theme/use-chrome-theme"
+install -m755 -t "$HOME/.config/omarchy/chrome-theme" src/use-chrome-theme-policy
 install -m644 -t "$HOME/.config/omarchy/chrome-theme" \
   src/use-chrome-theme.path src/use-chrome-theme.service
 ```
@@ -57,9 +58,13 @@ Run the controller from the project directory or from the plugin’s directory u
 | Follow Omarchy’s theme | `./src/use-chrome-theme omarchy` |
 | Show the active mode | `./src/use-chrome-theme status` |
 
+If Chrome mode is already active when you update the plugin, run `./src/use-chrome-theme chrome` from the updated checkout to refresh the installed service.
+
 ## How it works
 
-Omarchy generates Chrome’s theme policy at `/etc/opt/chrome/policies/managed/color.json`. While Chrome controls its own theme, systemd watches that file through Linux filesystem notifications. It does not poll, and the service runs only when it needs to process a policy write. The service checks that the file matches Omarchy’s generated theme policy and moves it to `/etc/opt/chrome/policies/use-chrome-theme-backup.json`, where Chrome does not load it. The watcher runs after Omarchy writes the file, so the policy can briefly reappear while a desktop theme is being applied.
+Omarchy generates Chrome’s theme policy at `/etc/opt/chrome/policies/managed/color.json`. While Chrome controls its own theme, systemd watches that file through Linux filesystem notifications. The watcher runs after Omarchy writes the file, so the policy can briefly reappear while a desktop theme is being applied.
+
+The service first checks whether the file looks like Omarchy’s theme policy. It then claims the candidate with an atomic rename into a private directory and validates the exact file it moved. If it matches, the service archives it at `/etc/opt/chrome/policies/use-chrome-theme-backup.json`, outside Chrome’s managed directory. If it does not match, the service restores it without replacing any newer policy.
 
 **Follow Omarchy Theme** disables the watcher and restores the saved policy. If the backup is missing, the utility can ask Omarchy to regenerate the current policy. Other policies can still cause Chrome to display **Managed by your organization**.
 
@@ -76,23 +81,24 @@ journalctl -u use-chrome-theme.service -n 20 --no-pager
 
 If systemd reports a start limit, select **Use Chrome’s Theme** again to clear the failure and restart the watcher.
 
-The service skips symbolic links and only moves a policy file matching Omarchy’s expected keys and values. If `color.json` contains additional settings or comes from another source, inspect it before making changes.
+If a newer file prevents the service from restoring an unexpected policy, the service logs the path where it kept the captured file. Inspect both files before deciding which policy belongs in Chrome’s managed directory.
 
 ## Uninstall
 
 1. Choose **Follow Omarchy Theme** or run `./src/use-chrome-theme omarchy` from the project directory. This stops the watcher and restores Omarchy’s theme policy.
-2. Remove the systemd unit files installed by this utility and reload systemd.
+2. Remove the installed systemd units and policy helper, then reload systemd.
 
    ```sh
    sudo rm -f -- /etc/systemd/system/use-chrome-theme.path \
-     /etc/systemd/system/use-chrome-theme.service
+     /etc/systemd/system/use-chrome-theme.service \
+     /usr/local/libexec/use-chrome-theme-policy
    sudo systemctl daemon-reload
    ```
 
 3. Run `omarchy plugin remove io.github.kruzkasu223.chrome-theme-unlock` to remove the shell plugin.
-4. If you added the Appearance shortcut, remove the three Chrome Theme entries from `~/.config/omarchy/extensions/omarchy-menu.jsonc`, run `omarchy menu refresh`, and remove the script and two unit source files from `~/.config/omarchy/chrome-theme/`.
+4. If you added the Appearance shortcut, remove the three Chrome Theme entries from `~/.config/omarchy/extensions/omarchy-menu.jsonc`, run `omarchy menu refresh`, and remove the scripts and unit source files from `~/.config/omarchy/chrome-theme/`.
 
-If the saved policy remains after Chrome resumes following Omarchy, you can also remove `/etc/opt/chrome/policies/use-chrome-theme-backup.json`.
+After Chrome resumes following Omarchy, you can remove any saved policy at `/etc/opt/chrome/policies/use-chrome-theme-backup.json` and use `sudo rmdir /etc/opt/chrome/policies/.use-chrome-theme` to remove the staging directory if it exists and is empty.
 
 ## License
 

@@ -4,6 +4,7 @@ set -euo pipefail
 source_dir=${BASH_SOURCE[0]%/*}
 path_unit=use-chrome-theme.path
 service_unit=use-chrome-theme.service
+policy_helper=/usr/local/libexec/use-chrome-theme-policy
 policy=/etc/opt/chrome/policies/managed/color.json
 saved_policy=/etc/opt/chrome/policies/use-chrome-theme-backup.json
 
@@ -31,6 +32,9 @@ flock 9
 case "$1" in
   chrome)
     sudo -v
+    if ! cmp -s "$source_dir/use-chrome-theme-policy" "$policy_helper"; then
+      sudo install -D -o root -g root -m 0755 -- "$source_dir/use-chrome-theme-policy" "$policy_helper"
+    fi
     if ! cmp -s "$source_dir/$path_unit" "/etc/systemd/system/$path_unit" ||
        ! cmp -s "$source_dir/$service_unit" "/etc/systemd/system/$service_unit"; then
       sudo install -o root -g root -m 0644 -t /etc/systemd/system -- \
@@ -41,10 +45,9 @@ case "$1" in
       sudo systemctl reset-failed "$path_unit" "$service_unit"
     fi
     sudo systemctl enable --now "$path_unit"
-    sudo systemctl start "$service_unit"
-    if [[ -e $policy || -L $policy ]]; then
+    if ! sudo systemctl start "$service_unit" || [[ -e $policy || -L $policy ]]; then
       sudo systemctl disable --now "$path_unit"
-      printf '%s\n' 'Chrome still has a color.json that the watcher could not move. Check the service log.' >&2
+      printf '%s\n' 'Could not set aside Chrome’s generated theme policy. Check the service log.' >&2
       exit 1
     fi
     message='Chrome controls its theme. Open chrome://settings/appearance to customize it.'
@@ -55,9 +58,12 @@ case "$1" in
       sudo systemctl disable --now "$path_unit"
       sudo systemctl stop "$service_unit"
     fi
-    if [[ -f $saved_policy && ! -e $policy && ! -L $policy ]]; then
-      sudo mv -nT -- "$saved_policy" "$policy"
-    elif [[ ! -e $policy && ! -L $policy ]]; then
+    if [[ -x $policy_helper ]]; then
+      sudo "$policy_helper" restore
+    elif [[ -f $saved_policy && ! -e $policy && ! -L $policy ]]; then
+      sudo mv --no-copy -T --update=none-fail -- "$saved_policy" "$policy"
+    fi
+    if [[ ! -e $policy && ! -L $policy ]]; then
       omarchy-theme-set-browser
     fi
     message='Chrome follows the Omarchy theme.'

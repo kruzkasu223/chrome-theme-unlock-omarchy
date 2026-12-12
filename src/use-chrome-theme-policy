@@ -1,0 +1,81 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+policy_root=/etc/opt/chrome/policies
+policy=$policy_root/managed/color.json
+backup=$policy_root/use-chrome-theme-backup.json
+holding_dir=$policy_root/.use-chrome-theme
+held_policy=$holding_dir/color.json
+
+case "${1:-}" in
+  capture | restore) ;;
+  *) printf '%s\n' 'Usage: use-chrome-theme-policy {capture|restore}' >&2; exit 2 ;;
+esac
+
+exists() {
+  [[ -e $1 || -L $1 ]]
+}
+
+matches_omarchy_policy() {
+  [[ -f $1 && ! -L $1 ]] && /usr/bin/jq -es '
+    length == 1 and (.[0] |
+      keys == ["BrowserColorScheme", "BrowserThemeColor"] and
+      .BrowserColorScheme == "device" and
+      (.BrowserThemeColor | test("^#[0-9a-f]{6}$")))
+  ' -- "$1" >/dev/null 2>&1
+}
+
+restore_held_policy() {
+  if ! /usr/bin/mv --no-copy -T --update=none-fail -- "$held_policy" "$policy"; then
+    printf 'Could not restore the captured policy to %s. It is preserved at %s.\n' \
+      "$policy" "$held_policy" >&2
+    return 1
+  fi
+}
+
+# The staging directory is private, on the same filesystem as the policy,
+# and doubles as the lock for capture and restore.
+if ! exists "$holding_dir"; then
+  /usr/bin/mkdir -m 0700 -- "$holding_dir" || [[ -d $holding_dir ]]
+fi
+if [[ ! -d $holding_dir || -L $holding_dir ||
+      $(/usr/bin/stat -c '%a %u' -- "$holding_dir") != "700 $EUID" ]]; then
+  printf 'Expected a private directory at %s.\n' "$holding_dir" >&2
+  exit 1
+fi
+exec 9<"$holding_dir"
+/usr/bin/flock 9
+
+if [[ $1 == restore ]]; then
+  if exists "$held_policy"; then
+    restore_held_policy
+  elif ! exists "$policy" && matches_omarchy_policy "$backup"; then
+    /usr/bin/mv --no-copy -T --update=none-fail -- "$backup" "$policy"
+  fi
+  exit
+fi
+
+if exists "$held_policy"; then
+  if matches_omarchy_policy "$held_policy"; then
+    /usr/bin/mv --no-copy -fT -- "$held_policy" "$backup"
+  else
+    restore_held_policy
+    exit
+  fi
+fi
+
+matches_omarchy_policy "$policy" || exit 0
+
+# Claim whichever file is actually at the pathname, then check that file
+# again before archiving it. The first check avoids moving unrelated policies
+# during ordinary operation.
+if ! /usr/bin/mv --no-copy -T --update=none-fail -- "$policy" "$held_policy"; then
+  if exists "$policy"; then exit 1; fi
+  exit 0
+fi
+
+if matches_omarchy_policy "$held_policy"; then
+  /usr/bin/mv --no-copy -fT -- "$held_policy" "$backup"
+else
+  restore_held_policy
+fi
