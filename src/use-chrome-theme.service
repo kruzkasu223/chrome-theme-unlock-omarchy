@@ -1,14 +1,21 @@
 [Unit]
-Description=Set aside Omarchy's generated Google Chrome theme policy
-ConditionPathExists=|/etc/opt/chrome/policies/managed/color.json
-ConditionPathExists=|/etc/opt/chrome/policies/.use-chrome-theme/color.json
-ConditionPathIsSymbolicLink=|/etc/opt/chrome/policies/.use-chrome-theme/color.json
-StartLimitIntervalSec=10s
-StartLimitBurst=60
+Description=Watch for Omarchy's generated Google Chrome theme policy
 
 [Service]
-Type=oneshot
-ExecStart=/usr/local/libexec/use-chrome-theme-policy capture
+Type=notify
+NotifyAccess=all
+ExecStart=/usr/local/libexec/use-chrome-theme-policy watch
+Restart=on-failure
+RestartSec=1s
+TimeoutStartSec=10s
 ProtectSystem=strict
+ProtectHome=tmpfs
 ReadWritePaths=/etc/opt/chrome/policies
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+SystemCallArchitectures=native
+CapabilityBoundingSet=
 NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

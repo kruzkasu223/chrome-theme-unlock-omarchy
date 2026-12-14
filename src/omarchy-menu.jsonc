@@ -8,14 +8,16 @@
   },
   "appearance.chrome-theme.chrome": {
     "icon": "󰏘",
-    "label": "Use Chrome’s Theme",
-    "checked": "[[ $(\"$HOME/.config/omarchy/chrome-theme/use-chrome-theme\" status) == chrome ]]",
-    "action": "omarchy-launch-floating-terminal-with-presentation '\"$HOME/.config/omarchy/chrome-theme/use-chrome-theme\" chrome'"
+    "label": "Chrome's Theme",
+    "searchTerms": ["Use Chrome's Theme"],
+    "checked": "[[ $(\"$HOME/.config/omarchy/plugins/io.github.kruzkasu223.chrome-theme-unlock/src/use-chrome-theme\" status) == chrome ]]",
+    "action": "omarchy-launch-floating-terminal-with-presentation '\"$HOME/.config/omarchy/plugins/io.github.kruzkasu223.chrome-theme-unlock/src/use-chrome-theme\" chrome'"
   },
   "appearance.chrome-theme.omarchy": {
     "icon": "󰸌",
-    "label": "Follow Omarchy Theme",
-    "checked": "[[ $(\"$HOME/.config/omarchy/chrome-theme/use-chrome-theme\" status) == omarchy ]]",
-    "action": "omarchy-launch-floating-terminal-with-presentation '\"$HOME/.config/omarchy/chrome-theme/use-chrome-theme\" omarchy'"
+    "label": "Omarchy Theme",
+    "searchTerms": ["Follow Omarchy Theme"],
+    "checked": "[[ $(\"$HOME/.config/omarchy/plugins/io.github.kruzkasu223.chrome-theme-unlock/src/use-chrome-theme\" status) == omarchy ]]",
+    "action": "omarchy-launch-floating-terminal-with-presentation '\"$HOME/.config/omarchy/plugins/io.github.kruzkasu223.chrome-theme-unlock/src/use-chrome-theme\" omarchy'"
   }
 }

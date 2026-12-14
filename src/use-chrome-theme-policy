@@ -2,14 +2,53 @@
 set -euo pipefail
 
 policy_root=/etc/opt/chrome/policies
-policy=$policy_root/managed/color.json
+managed_dir=$policy_root/managed
+policy=$managed_dir/color.json
 backup=$policy_root/use-chrome-theme-backup.json
 holding_dir=$policy_root/.use-chrome-theme
 held_policy=$holding_dir/color.json
 
+watch_policy() {
+  local monitor_pid monitor_pipe event changed
+  coproc MONITOR {
+    LC_ALL=C /usr/bin/inotifywait --monitor --no-newline --format '%e|%w%f%0' \
+      -e close_write,moved_to,create,delete,moved_from,delete_self,move_self \
+      -- "$policy_root" "$managed_dir" 2>&1
+  }
+  monitor_pid=$MONITOR_PID
+  monitor_pipe=${MONITOR[0]}
+
+  # inotifywait emits the readiness line before it starts emitting events.
+  while IFS= read -r -u "$monitor_pipe" event; do
+    [[ $event == 'Watches established.' ]] && break
+    printf '%s\n' "$event" >&2
+  done
+  [[ $event == 'Watches established.' ]] || return 1
+  "$0" capture
+  /usr/bin/systemd-notify --ready
+
+  while IFS='|' read -r -d '' -u "$monitor_pipe" event changed; do
+    case "$changed" in
+      "$managed_dir"|"$managed_dir/"|"$policy_root/")
+        # Restart to subscribe to the replacement directories and reconcile
+        # any policy that was written during their replacement.
+        kill "$monitor_pid" 2>/dev/null || true
+        return 1
+        ;;
+      "$policy")
+        case "$event" in
+          CLOSE_WRITE*|MOVED_TO*) "$0" capture || : ;;
+        esac
+        ;;
+    esac
+  done
+  return 1
+}
+
 case "${1:-}" in
+  watch) watch_policy; exit ;;
   capture | restore) ;;
-  *) printf '%s\n' 'Usage: use-chrome-theme-policy {capture|restore}' >&2; exit 2 ;;
+  *) printf '%s\n' 'Usage: use-chrome-theme-policy {watch|capture|restore}' >&2; exit 2 ;;
 esac
 
 exists() {
