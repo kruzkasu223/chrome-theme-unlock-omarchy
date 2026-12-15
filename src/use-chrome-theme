@@ -3,14 +3,20 @@ set -euo pipefail
 
 source_dir=${BASH_SOURCE[0]%/*}
 service_unit=use-chrome-theme.service
+legacy_unit=use-chrome-theme.path
+legacy_unit_path=/etc/systemd/system/$legacy_unit
 policy_helper=/usr/local/libexec/use-chrome-theme-policy
 policy=/etc/opt/chrome/policies/managed/color.json
 
 case "${1:-}" in
   status)
-    if systemctl is-active --quiet "$service_unit"; then
+    watcher_units=("$service_unit")
+    if [[ -f $legacy_unit_path ]]; then
+      watcher_units+=("$legacy_unit")
+    fi
+    if systemctl is-active --quiet "${watcher_units[@]}"; then
       printf '%s\n' chrome
-    elif systemctl is-enabled "$service_unit" 2>/dev/null |
+    elif systemctl is-enabled "${watcher_units[@]}" 2>/dev/null |
          grep -qxE 'enabled(-runtime)?'; then
       printf '%s\n' error
     else
@@ -27,6 +33,16 @@ esac
 
 exec 9>"${XDG_RUNTIME_DIR:-/run/user/$UID}/use-chrome-theme.lock"
 flock 9
+
+# The old path unit can start the service again when the theme policy changes.
+if [[ -f $legacy_unit_path ]] &&
+   { systemctl is-active --quiet "$legacy_unit" ||
+     systemctl is-enabled "$legacy_unit" 2>/dev/null | grep -qxE 'enabled(-runtime)?'; }; then
+  sudo systemctl disable --now "$legacy_unit"
+  if [[ $(systemctl is-enabled "$legacy_unit" 2>/dev/null) == enabled-runtime ]]; then
+    sudo systemctl disable --runtime --now "$legacy_unit"
+  fi
+fi
 
 case "$1" in
   chrome)

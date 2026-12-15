@@ -9,8 +9,7 @@ Choose **Use Chrome's Theme** to set your own colors or install a Chrome Web Sto
 ## Requirements
 
 - Omarchy with Google Chrome installed. Tested on Omarchy 4.6.1.
-- Bash, systemd, `jq`, and `sudo` access.
-- `inotify-tools` for **Use Chrome's Theme**. Omarchy includes it.
+- Bash, systemd, `jq`, `inotify-tools` (included by Omarchy), and `sudo` access.
 
 The utility applies to Google Chrome on the machine because Chrome loads its local policy for every profile.
 
@@ -61,6 +60,8 @@ The watcher runs with systemd restrictions that hide home directories, isolate i
 The service checks whether the file matches the policy Omarchy generates. It then uses an atomic rename to move the candidate into a private directory and validates the file it moved. If it matches, the service archives it at `/etc/opt/chrome/policies/use-chrome-theme-backup.json`, outside the managed policy directory. If it does not match, the service restores it without overwriting a newer policy.
 
 **Follow Omarchy Theme** disables the watcher and restores the saved policy. If the backup is missing, the utility can ask Omarchy to regenerate the current policy. Other policies can still cause Chrome to display **Managed by your organization**.
+
+Switching modes stops and disables any active or enabled `use-chrome-theme.path` watcher left by a pre-release build.
 
 ## Troubleshooting
 
